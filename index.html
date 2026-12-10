@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kalkulator U Value Penukar Kalor</title>
+<meta name="claude:search" content="Kalkulator koefisien perpindahan panas menyeluruh (U value) untuk penukar kalor counter flow dan parallel flow. Pengguna memasukkan sifat fluida, debit, temperatur, dan luas kontak, lalu mendapat laju perpindahan panas, LMTD, dan U beserta langkah perhitungannya. Tampilan form sederhana dua kolom.">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mu:#5d6675;--bd:#d6dae1;--ac:#b4482e;--ok:#e9f3ec;--er:#fbe9e7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15181d;--card:#1f242b;--tx:#e6e9ee;--mu:#9aa3b1;--bd:#353c46;--ac:#e8835f;--ok:#1d3326;--er:#3d2320;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15181d;--card:#1f242b;--tx:#e6e9ee;--mu:#9aa3b1;--bd:#353c46;--ac:#e8835f;--ok:#1d3326;--er:#3d2320;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Arial,Helvetica,sans-serif}
+.w{max-width:900px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:.2em 0}h2{font-size:1.05rem;margin:0 0 .6em;color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:14px;margin-bottom:14px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px 16px}
+label{display:block;font-size:.85rem;color:var(--mu)}
+input,select{width:100%;padding:7px;border:1px solid var(--bd);border-radius:4px;background:var(--bg);color:var(--tx);font-size:.95rem}
+button{background:var(--ac);color:#fff;border:0;padding:10px 22px;border-radius:4px;font-size:1rem;cursor:pointer}
+table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid var(--bd)}td:last-child{text-align:right;font-weight:bold}
+.big td{font-size:1.1rem}.msg{padding:10px;border-radius:4px;margin-top:10px}.err{background:var(--er)}.ok{background:var(--ok)}
+pre{white-space:pre-wrap;font:13px/1.6 Consolas,monospace;overflow-x:auto;margin:0}
+small{color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="w">
+<h1>Kalkulator U Value Penukar Kalor</h1>
+<small>Tugas Perpindahan Panas — Teknik Fisika</small>
+<div class="card"><h2>Kelompok</h2>
+<div>1. Zikri Maulana Sahri<br>2. Balqis Amanda Suwandi<br>3. Fadhil Sunella Putra</div></div>
+
+<div class="card"><h2>Input</h2>
+<div class="g">
+<div><label>Jenis penukar kalor</label><select id="tipe"><option value="counter">Counter flow</option><option value="parallel">Parallel flow</option></select></div>
+<div><label>Luas kontak efektif, A (m²)</label><input id="A" type="number" step="any" value="1.2"></div>
+</div>
+<p><b>Fluida panas</b></p>
+<div class="g">
+<div><label>Massa jenis ρ<sub>h</sub> (kg/m³)</label><input id="rh" type="number" step="any" value="988"></div>
+<div><label>Kalor jenis c<sub>p,h</sub> (kJ/kg·K)</label><input id="ch" type="number" step="any" value="4.18"></div>
+<div><label>Debit V<sub>h</sub> (L/menit)</label><input id="vh" type="number" step="any" value="10"></div>
+<div><label>Temperatur masuk T<sub>h,in</sub> (°C)</label><input id="thi" type="number" step="any" value="80"></div>
+</div>
+<p><b>Fluida dingin</b></p>
+<div class="g">
+<div><label>Massa jenis ρ<sub>c</sub> (kg/m³)</label><input id="rc" type="number" step="any" value="997"></div>
+<div><label>Kalor jenis c<sub>p,c</sub> (kJ/kg·K)</label><input id="cc" type="number" step="any" value="4.18"></div>
+<div><label>Debit V<sub>c</sub> (L/menit)</label><input id="vc" type="number" step="any" value="12"></div>
+<div><label>Temperatur masuk T<sub>c,in</sub> (°C)</label><input id="tci" type="number" step="any" value="25"></div>
+<div><label>Temperatur keluar T<sub>c,out</sub> (°C)</label><input id="tco" type="number" step="any" value="40"></div>
+</div>
+<p><button onclick="hitung()">Hitung</button></p>
+<div id="msg"></div>
+</div>
+
+<div class="card"><h2>Output</h2>
+<table class="big">
+<tr><td>Laju perpindahan panas, Q</td><td id="oQ">–</td></tr>
+<tr><td>ΔT<sub>LMTD</sub></td><td id="oL">–</td></tr>
+<tr><td>Koefisien perpindahan panas menyeluruh, U</td><td id="oU">–</td></tr>
+</table>
+<p><b>Hasil antara</b></p>
+<table>
+<tr><td>Laju massa fluida panas, ṁ<sub>h</sub></td><td id="omh">–</td></tr>
+<tr><td>Laju massa fluida dingin, ṁ<sub>c</sub></td><td id="omc">–</td></tr>
+<tr><td>Temperatur keluar fluida panas, T<sub>h,out</sub></td><td id="otho">–</td></tr>
+<tr><td>ΔT<sub>1</sub></td><td id="od1">–</td></tr>
+<tr><td>ΔT<sub>2</sub></td><td id="od2">–</td></tr>
+</table></div>
+
+<div class="card"><h2>Langkah perhitungan</h2><pre id="langkah">Tekan tombol Hitung.</pre></div>
+</div>
+<script>
+function v(id){return parseFloat(document.getElementById(id).value)}
+function s(id,t){document.getElementById(id).innerHTML=t}
+function f(x,d){return x.toLocaleString('id-ID',{maximumFractionDigits:d,minimumFractionDigits:d})}
+function hitung(){
+ const tipe=document.getElementById('tipe').value;
+ const A=v('A'),rh=v('rh'),ch=v('ch')*1000,vh=v('vh'),thi=v('thi'),rc=v('rc'),cc=v('cc')*1000,vc=v('vc'),tci=v('tci'),tco=v('tco');
+ const err=[];
+ if([A,rh,ch,vh,thi,rc,cc,vc,tci,tco].some(isNaN)) err.push('Semua input harus diisi angka.');
+ else{
+  if(A<=0||rh<=0||ch<=0||vh<=0||rc<=0||cc<=0||vc<=0) err.push('Luas, massa jenis, kalor jenis, dan debit harus bernilai positif.');
+  if(tco<=tci) err.push('T<sub>c,out</sub> harus lebih besar dari T<sub>c,in</sub> (fluida dingin menerima panas).');
+  if(thi<=tco&&tipe==='parallel') err.push('Untuk parallel flow, T<sub>h,in</sub> harus lebih besar dari T<sub>c,out</sub>.');
+  if(thi<=tci) err.push('T<sub>h,in</sub> harus lebih besar dari T<sub>c,in</sub>.');
+ }
+ if(err.length){return gagal(err)}
+ const mh=rh*vh/60000, mc=rc*vc/60000;
+ const Q=mc*cc*(tco-tci);
+ const tho=thi-Q/(mh*ch);
+ let d1,d2;
+ if(tipe==='counter'){d1=thi-tco;d2=tho-tci}else{d1=thi-tci;d2=tho-tco}
+ if(d1<=0||d2<=0) return gagal(['Kondisi tidak mungkin secara fisis: ΔT<sub>1</sub> = '+f(d1,2)+' K, ΔT<sub>2</sub> = '+f(d2,2)+' K (harus > 0). Periksa debit atau temperatur, kemungkinan T<sub>h,out</sub> terlalu rendah sehingga terjadi temperature cross.'],tho);
+ const L=Math.abs(d1-d2)<1e-9?d1:(d1-d2)/Math.log(d1/d2);
+ const U=Q/(A*L);
+ s('oQ',f(Q,2)+' W ('+f(Q/1000,3)+' kW)');s('oL',f(L,3)+' K');s('oU',f(U,2)+' W/m²·K');
+ s('omh',f(mh,4)+' kg/s');s('omc',f(mc,4)+' kg/s');s('otho',f(tho,2)+' °C');s('od1',f(d1,3)+' K');s('od2',f(d2,3)+' K');
+ s('msg','<div class="msg ok">Perhitungan berhasil ('+(tipe==='counter'?'counter flow':'parallel flow')+').</div>');
+ s('langkah',
+`1) Laju massa (ṁ = ρ·V̇, dengan V̇ dalam m³/s = L/menit ÷ 60000)
+   ṁh = ${rh} × ${vh}/60000 = ${f(mh,4)} kg/s
+   ṁc = ${rc} × ${vc}/60000 = ${f(mc,4)} kg/s
+
+2) Laju perpindahan panas dari fluida dingin
+   Q = ṁc·cp,c·(Tc,out − Tc,in) = ${f(mc,4)} × ${cc} × (${tco} − ${tci}) = ${f(Q,2)} W
+
+3) Temperatur keluar fluida panas (neraca energi, Q lepas = Q terima)
+   Th,out = Th,in − Q/(ṁh·cp,h) = ${thi} − ${f(Q,2)}/(${f(mh,4)} × ${ch}) = ${f(tho,2)} °C
+
+4) Beda temperatur ujung (${tipe==='counter'?'counter flow':'parallel flow'})
+   ${tipe==='counter'?'ΔT1 = Th,in − Tc,out':'ΔT1 = Th,in − Tc,in'} = ${f(d1,3)} K
+   ${tipe==='counter'?'ΔT2 = Th,out − Tc,in':'ΔT2 = Th,out − Tc,out'} = ${f(d2,3)} K
+
+5) LMTD = (ΔT1 − ΔT2)/ln(ΔT1/ΔT2) = ${f(L,3)} K
+
+6) U = Q/(A·LMTD) = ${f(Q,2)}/(${A} × ${f(L,3)}) = ${f(U,2)} W/m²·K`);
+}
+function gagal(err,tho){
+ ['oQ','oL','oU','omh','omc','od1','od2'].forEach(i=>s(i,'–'));
+ s('otho',tho!==undefined?f(tho,2)+' °C':'–');
+ s('msg','<div class="msg err">'+err.join('<br>')+'</div>');s('langkah','Perhitungan dihentikan karena input tidak valid.');
+}
+</script>
+</body>
+</html>
